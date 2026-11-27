@@ -8,9 +8,14 @@ not kept as a candidate.
 
 Tradeoff, stated honestly: fail-closed means a *true* historical claim
 (e.g. “Pluto was long considered …”) whose rationale mentions
-“reclassified” is also downgraded to ``insufficient`` and sent for human
-review. That is the safer error for a triage tool; a person confirms the
-historical wording against the source.
+“reclassified” is downgraded only when the claim is not clearly
+past-tense/historical (or the claim is unknown). When the claim itself is
+clearly historical (“was …”, “long considered”, “in 2006”, etc.) and the
+rationale only mentions past reclassification in temporal words, the
+label is no longer auto-downgraded on those words alone — but the exact-
+quote rule still applies, so a quote-less output is still sent for human
+review. A present-tense claim (“Pluto is the ninth planet”) plus a
+reclassification rationale is still downgraded.
 
 Nothing here verifies truth. Format/citation checks pass != the claim follows
 from the evidence. Every result is ``status_is_unverified_candidate: True``
@@ -37,9 +42,31 @@ CONTRADICTION_PATTERN = re.compile(
     r"does not directly support|insufficient to determine|"
     r"insufficient evidence|cannot determine|cannot establish|"
     r"does not establish|not the latest|not latest|"
-    r"contradict(?:s|ory|ed|ion)?|reclassified|no longer|was once)\b",
+    r"contradict(?:s|ory|ed|ion)?)\b",
     re.IGNORECASE,
 )
+
+# Temporal / historical-change words. Alone they do NOT establish a
+# self-contradiction for a past-tense/historical claim (e.g. "Pluto was long
+# considered the ninth planet" whose rationale mentions reclassification).
+# They DO downgrade a present-tense claim, because reclassification/no-longer
+# then contradicts the present classification. When the claim is unknown
+# (claim=None), the validator fails closed: temporal words still downgrade.
+TEMPORAL_CONTRADICTION_PATTERN = re.compile(
+    r"\b(?:reclassified|no longer|was once)\b",
+    re.IGNORECASE,
+)
+
+# Clear past-tense / historical framing in the claim itself.
+HISTORICAL_CLAIM_PATTERN = re.compile(
+    r"\b(?:was|were|had|has been|have been|formerly|previously|historically|"
+    r"long considered|once)\b|\b(?:in|before)\s+\d{4}\b",
+    re.IGNORECASE,
+)
+
+
+def _is_historical_claim(claim: str | None) -> bool:
+    return bool(claim and HISTORICAL_CLAIM_PATTERN.search(claim))
 
 
 def _strip_fences(text: str) -> str:
@@ -76,6 +103,7 @@ def validate_assessment(
     raw_text: str,
     allowed_source_urls: set[str] | list[str],
     evidence: list[dict[str, Any]] | None = None,
+    claim: str | None = None,
 ) -> dict[str, Any]:
     """Validate one raw model assessment against supplied evidence.
 
@@ -166,10 +194,17 @@ def validate_assessment(
             "No exact, verifiable quote was supplied; the model label cannot be used."
         )
 
-    # v2 fail-closed self-contradiction downgrade.
+    # v2 fail-closed self-contradiction downgrade. Strong contradiction words
+    # always downgrade "supported". Temporal/change words ("reclassified",
+    # "no longer", "was once") downgrade only when the claim is not itself
+    # past-tense/historical (or when the claim is unknown -> fail closed).
+    historical_claim = _is_historical_claim(claim)
     self_contradiction = bool(
         model_status == "supported_as_of_retrieval"
-        and CONTRADICTION_PATTERN.search(rationale)
+        and (
+            CONTRADICTION_PATTERN.search(rationale)
+            or (TEMPORAL_CONTRADICTION_PATTERN.search(rationale) and not historical_claim)
+        )
     )
     if self_contradiction:
         consistency_warnings.append(

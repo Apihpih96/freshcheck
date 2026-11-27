@@ -15,8 +15,9 @@ the assessment format, citations, and exact quotes before anyone sees it.
    must be one of the supplied sources.
 4. Downgrades `supported_as_of_retrieval` → `insufficient` (fail-closed,
    `status_source: validator_fallback`) when the model's own rationale says
-   `not supported`, `does not support`, `contradict*`, `reclassified`,
-   `no longer`, or `was once`. The model's score is hidden on any downgrade.
+   `not supported`, `does not support`, `contradict*`, etc., or says
+   `reclassified` / `no longer` / `was once` for a claim that is not clearly
+   historical. The model's score is hidden on any downgrade.
 5. Marks every result `status_is_unverified_candidate: true` and
    `manual_review_required: true`. A person still opens the sources and judges
    them.
@@ -31,10 +32,12 @@ the assessment format, citations, and exact quotes before anyone sees it.
   That failure is why quote-required validation exists. The 5 cases in
   `freshcheck_v2/known_answer_cases.json` are a tiny hand-curated smoke set,
   not a benchmark or accuracy estimate.
-- **Fail-closed tradeoff:** a true historical claim (e.g. "Pluto was long
-  considered our ninth planet") whose rationale mentions "reclassified" is
-  also downgraded to `insufficient` and sent for human review. That is the
-  safer error for triage.
+- **Fail-closed tradeoff:** temporal words ("reclassified" / "no longer" /
+  "was once") downgrade `supported` only when the claim is not clearly
+  past-tense/historical (or the claim is unknown). A clearly historical claim
+  with an exact quote passes format checks; a quote-less output is still sent
+  for human review. A present-tense claim contradicted by reclassification
+  is still downgraded.
 - **Retrieval note:** Tavily search returns snippets; this checker does not
   open or authenticate the original pages. `--local-model` needs a running
   Bifrost + local Ollama model. The offline path needs neither.

@@ -67,7 +67,7 @@ class TestContradictionDowngrade(unittest.TestCase):
             self.assertIsNone(out["evidence_match_score"])
 
     def test_historical_truth_with_reclassified_rationale_is_downgraded(self):
-        # Documented tradeoff: fail-closed sends true historical claims to a human.
+        # Without the claim, temporal words still fail closed.
         out = validate_assessment(
             raw("supported_as_of_retrieval", 90,
                 "The source states Pluto was long considered the ninth planet before it was reclassified.",
@@ -75,6 +75,42 @@ class TestContradictionDowngrade(unittest.TestCase):
             {NASA}, evidence(NASA, PLUTO_HIST_EXCERPT))
         self.assertEqual(out["status"], "insufficient")
         self.assertEqual(out["candidate_status"], "supported_as_of_retrieval")
+
+    def test_historical_claim_with_reclassified_rationale_passes(self):
+        # Claim-gated fix: historical claim + temporal rationale + exact quote
+        # passes format checks. Still unverified, human review required.
+        out = validate_assessment(
+            raw("supported_as_of_retrieval", 90,
+                "The source states Pluto was long considered the ninth planet before it was reclassified.",
+                [NASA], [{"url": NASA, "quote": "Pluto was long considered our ninth planet"}]),
+            {NASA}, evidence(NASA, PLUTO_HIST_EXCERPT),
+            claim="Pluto was long considered our solar system's ninth planet.")
+        self.assertEqual(out["status"], "supported_as_of_retrieval")
+        self.assertEqual(out["validation_state"], "format_and_citation_checks_passed")
+        self.assertEqual(out["evidence_match_score"], 90)
+        self.assertTrue(out["manual_review_required"])
+
+    def test_present_claim_with_reclassified_rationale_still_downgrades(self):
+        # Present-tense claim contradicted by reclassification stays blocked,
+        # even with a valid quote.
+        out = validate_assessment(
+            raw("supported_as_of_retrieval", 95,
+                "The evidence describes Pluto as a dwarf planet, after Pluto was reclassified in 2006.",
+                [NASA], [{"url": NASA, "quote": "Pluto is a dwarf planet"}]),
+            {NASA}, evidence(NASA, PLUTO_EXCERPT),
+            claim="Pluto is the ninth planet in the Solar System.")
+        self.assertEqual(out["status"], "insufficient")
+        self.assertIsNone(out["evidence_match_score"])
+
+    def test_historical_claim_with_was_once_rationale_passes(self):
+        out = validate_assessment(
+            raw("supported_as_of_retrieval", 88,
+                "The source states Pluto was once called the ninth planet before reclassification.",
+                [NASA], [{"url": NASA, "quote": "Pluto was long considered our ninth planet"}]),
+            {NASA}, evidence(NASA, PLUTO_HIST_EXCERPT),
+            claim="Pluto was once called the ninth planet.")
+        self.assertEqual(out["status"], "supported_as_of_retrieval")
+        self.assertEqual(out["validation_state"], "format_and_citation_checks_passed")
 
 
 class TestQuoteRequired(unittest.TestCase):

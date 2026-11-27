@@ -199,7 +199,7 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("Provide --model-json, --local-model, or --canned (recorded output).")
 
     allowed = {item.get("url") for item in evidence if item.get("url")}
-    validated = validate_assessment(raw, allowed, evidence)
+    validated = validate_assessment(raw, allowed, evidence, claim=args.claim)
     validated.update(
         {
             "claim": args.claim,
