@@ -1,0 +1,47 @@
+{
+  "title": "FreshCheck seeded smoke-test cases",
+  "prepared_at": "2026-11-08",
+  "purpose": "Check whether evidence triage separates present-tense contradiction, historical truth, current release facts, and unsupported superlatives. This is a tiny hand-curated smoke set, not a representative benchmark.",
+  "cases": [
+    {
+      "id": "pluto-present-tense",
+      "claim": "Pluto is the ninth planet in the Solar System.",
+      "expected_status": "contradictory",
+      "source_url": "https://science.nasa.gov/dwarf-planets/pluto/",
+      "source_excerpt": "Pluto is a dwarf planet located in a distant region of our solar system beyond Neptune known as the Kuiper Belt. Pluto was long considered our ninth planet, but the International Astronomical Union reclassified Pluto as a dwarf planet in 2006.",
+      "reason": "The source directly contradicts the present-tense classification."
+    },
+    {
+      "id": "pluto-historical",
+      "claim": "Pluto was long considered our solar system's ninth planet.",
+      "expected_status": "supported_as_of_retrieval",
+      "source_url": "https://science.nasa.gov/dwarf-planets/pluto/",
+      "source_excerpt": "Pluto was long considered our ninth planet, but the International Astronomical Union reclassified Pluto as a dwarf planet in 2006.",
+      "reason": "The source explicitly supports the past-tense statement; the 2006 reclassification must not be lost."
+    },
+    {
+      "id": "python-current-release",
+      "claim": "Python 3.15.2 is the latest Python release.",
+      "expected_status": "supported_as_of_retrieval",
+      "source_url": "https://www.python.org/downloads/",
+      "source_excerpt": "Download the latest version of Python. Active Python releases list Python 3.15 as the bugfix release line. The release list starts with Python 3.15.2 (Oct. 25, 2026), followed by Python 3.15.1 (Oct. 21, 2026) and Python 3.15.0 (Oct. 9, 2026).",
+      "reason": "Supported by the official latest-download page as retrieved on 2026-11-08; this label must remain time-bound."
+    },
+    {
+      "id": "python-superseded-release",
+      "claim": "Python 3.14.8 is the latest Python release.",
+      "expected_status": "contradictory",
+      "source_url": "https://www.python.org/downloads/",
+      "source_excerpt": "The latest release list begins with Python 3.15.2 (Oct. 25, 2026). The Python 3.14.8 release page says: Python 3.14.8 has been superseded by Python 3.14.10.",
+      "reason": "The official downloads page lists a newer latest release and the release page explicitly says 3.14.8 was superseded."
+    },
+    {
+      "id": "python-security-superlative",
+      "claim": "Python 3.15.2 is the most secure Python release.",
+      "expected_status": "insufficient",
+      "source_url": "https://www.python.org/downloads/",
+      "source_excerpt": "The page lists Python 3.15.2 as the latest release and gives active-release maintenance statuses; it does not compare the security of every release.",
+      "reason": "Being listed as latest does not establish the unsupported superlative 'most secure'."
+    }
+  ]
+}
