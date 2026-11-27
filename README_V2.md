@@ -1,7 +1,7 @@
 # FreshCheck v2 — fail-closed one-claim guard (experimental)
 
-`freshcheck_v2/` is a small, offline-first one-claim checker added on branch
-`v2-guard`. It takes a claim, evidence, and a model assessment, then validates
+`freshcheck_v2/` is a small, offline-first one-claim checker on `main`
+(promoted from branch `v2-guard`). It takes a claim, evidence, and a model assessment, then validates
 the assessment format, citations, and exact quotes before anyone sees it.
 
 ## What it does
@@ -29,6 +29,8 @@ the assessment format, citations, and exact quotes before anyone sees it.
   probabilities or confidence.
 - **Known result:** a Nov 8, 2026 run with Qwen2.5:1.5B matched only 2/5
   hand-curated cases, and 4 of 5 outputs omitted the required exact quotes.
+  A fresh Nov 28 run (qwen2.5:1.5b, temp 0) repeats the same failure mode
+  (raw 2/5, guarded 1/5, all 5 stored in `fixtures/*_fresh_model.json`).
   That failure is why quote-required validation exists. The 5 cases in
   `freshcheck_v2/known_answer_cases.json` are a tiny hand-curated smoke set,
   not a benchmark or accuracy estimate.
@@ -83,8 +85,8 @@ python3 -m unittest discover -s freshcheck_v2/tests -v
 
 ## Reuse and licensing
 
-This branch lives in Apihpih96's fork. GitHub lists no license for the fork
+This code lives in Apihpih96's fork. GitHub lists no license for the fork
 or upstream yogeshx21/freshcheck; reuse terms are unresolved and this
-documentation adds or assumes no license. Upstream PR #1 remains open; main
-is untouched by v2.
+documentation adds or assumes no license. Upstream PR #1 remains open;
+v2 now lives on `main` (v1 preserved on `main-v1-backup`).
 

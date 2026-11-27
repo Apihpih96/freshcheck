@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from freshcheck_v2.checker import unwrap_raw_output  # noqa: E402
 from freshcheck_v2.validator import validate_assessment  # noqa: E402
 
 NASA = "https://science.nasa.gov/dwarf-planets/pluto/"
@@ -111,6 +112,27 @@ class TestContradictionDowngrade(unittest.TestCase):
             claim="Pluto was once called the ninth planet.")
         self.assertEqual(out["status"], "supported_as_of_retrieval")
         self.assertEqual(out["validation_state"], "format_and_citation_checks_passed")
+
+
+class TestFreshFixtures(unittest.TestCase):
+    def test_all_fresh_fixtures_fail_closed(self):
+        for case in CASES:
+            cid = case["id"]
+            f = ROOT / f"freshcheck_v2/fixtures/{cid}_fresh_model.json"
+            self.assertTrue(f.exists(), cid)
+            raw = unwrap_raw_output(f.read_text())
+            url = case["source_url"]
+            out = validate_assessment(raw, {url}, evidence(url, case["source_excerpt"]),
+                                      claim=case["claim"])
+            self.assertEqual(out["status"], "insufficient", cid)
+            self.assertEqual(out["validation_state"], "failed", cid)
+            self.assertIsNone(out["evidence_match_score"], cid)
+            self.assertTrue(out["manual_review_required"], cid)
+
+    def test_unwrap_raw_output_passthrough(self):
+        self.assertEqual(unwrap_raw_output("not json"), "not json")
+        real = '{"status":"insufficient"}'
+        self.assertEqual(unwrap_raw_output(real), real)
 
 
 class TestQuoteRequired(unittest.TestCase):

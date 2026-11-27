@@ -1,6 +1,6 @@
 # FreshCheck v2 — eval on the 5 known-answer cases (offline)
 
-**Run date:** 2026-11-28 · **Branch:** `v2-guard` · **Method:** offline only —
+**Run date:** 2026-11-28 · **Branch:** `main` (promoted from `v2-guard`) · **Method:** offline only —
 recorded Nov 8 Qwen2.5:1.5B outputs (prompt-v2 rerun) re-validated against their
 saved evidence with `freshcheck_v2.validator`. **No live Tavily / Ollama call.**
 
@@ -57,7 +57,7 @@ demonstrated by the new unit tests, not by a new fixture.
   (`test_present_claim_with_reclassified_rationale_still_downgrades`).
 - **False-“supported” passes (after): 3 raw → 0 guarded — unchanged.** The
   Pluto present-tense false positive is still blocked.
-- **Tests (after): 14/14 pass.**
+- **Tests (after): 16/16 pass.**
 - **Rerun check:** `python3 -m freshcheck_v2.checker --canned pluto-present-tense`
   → `status: insufficient`, `validation_state: failed`, score hidden (100
   as `model_evidence_match_score` only), `human_review_required: true`.
@@ -70,8 +70,9 @@ demonstrated by the new unit tests, not by a new fixture.
   model label whose rationale is internally consistent. Temporal words no
   longer alone downgrade a clearly historical claim, but quote-less outputs
   are still sent for human review (as both supported cases here still are).
-- **No live-integration claim.** Recorded 1.5B outputs only; any live Tavily/Ollama
-  numbers would need a fresh run with keys and services.
+- **No live-integration claim.** Nov 8 recorded outputs + the Nov 28 fresh
+  stored run above (local Ollama, canned evidence). No live Tavily numbers
+  are claimed; live retrieval would need a fresh run with keys and services.
 - **Reuse / license:** fork and upstream list no license; reuse terms unresolved.
   This file adds or assumes no license. Main, `docs/truthful-readme`, and upstream
   PR #1 are untouched by v2/eval.
@@ -79,8 +80,8 @@ demonstrated by the new unit tests, not by a new fixture.
 ## Reproduce
 
 ```sh
-git checkout v2-guard
-python3 -m unittest discover -s freshcheck_v2/tests -v   # 14/14 pass
+git checkout main
+python3 -m unittest discover -s freshcheck_v2/tests -v   # 16/16 pass
 python3 -m freshcheck_v2.checker --canned pluto-present-tense
 ```
 
@@ -110,4 +111,4 @@ a 5-case smoke set, not a benchmark.
 
 **Reproduce (fresh):** read `raw_output` from each `*_fresh_model.json` and
 pass it to `validate_assessment` with the case evidence (see checker);
-`python3 -m unittest discover -s freshcheck_v2/tests` → 14/14 pass.
+`python3 -m unittest discover -s freshcheck_v2/tests` → 16/16 pass.

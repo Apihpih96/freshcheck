@@ -63,6 +63,22 @@ def load_known_cases() -> dict[str, dict[str, Any]]:
     return {case["id"]: case for case in data["cases"]}
 
 
+def unwrap_raw_output(text: str) -> str:
+    """Accept either a raw model JSON or a stored fresh-fixture wrapper.
+
+    Fresh fixtures are {model, generated_at_utc, case_id, prompt_system,
+    raw_output}; unwrap to the verbatim raw_output so they are reproducible
+    from the CLI. Anything else is returned unchanged (validator fails closed).
+    """
+    try:
+        data = json.loads(text)
+    except (json.JSONDecodeError, ValueError):
+        return text
+    if isinstance(data, dict) and isinstance(data.get("raw_output"), str):
+        return data["raw_output"]
+    return text
+
+
 def evidence_from_case(case: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
     claim = case["claim"]
     evidence = [
@@ -184,17 +200,22 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("No evidence. Use --canned, --evidence-json, or --tavily.")
 
     if args.model_json:
-        raw = Path(args.model_json).read_text(encoding="utf-8")
+        raw = unwrap_raw_output(Path(args.model_json).read_text(encoding="utf-8"))
     elif args.local_model:
         raw = ask_local_model(args.claim, evidence)
     elif args.canned:
         # Default offline demo: use the recorded 1.5B false-positive for the canned case.
         fixture = ROOT / "fixtures" / f"{args.canned}_model.json"
         if not fixture.exists():
-            raise SystemExit(
-                f"No recorded model output for {args.canned}; pass --model-json or --local-model."
-            )
-        raw = fixture.read_text(encoding="utf-8")
+            fresh = ROOT / "fixtures" / f"{args.canned}_fresh_model.json"
+            if fresh.exists():
+                raw = unwrap_raw_output(fresh.read_text(encoding="utf-8"))
+            else:
+                raise SystemExit(
+                    f"No recorded model output for {args.canned}; pass --model-json or --local-model."
+                )
+        else:
+            raw = fixture.read_text(encoding="utf-8")
     else:
         raise SystemExit("Provide --model-json, --local-model, or --canned (recorded output).")
 

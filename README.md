@@ -37,7 +37,7 @@ Full v2 notes: [README_V2.md](README_V2.md) · Eval: [EVAL_V2.md](EVAL_V2.md) ·
 python3 -m unittest discover -s freshcheck_v2/tests -v
 ```
 
-Currently 14/14 pass (stdlib, offline). Eval summary: raw model 2/5 on the 5 known-answer cases, guarded 1/5, false-"supported" passes 3 -> 0. This is a tiny hand-curated smoke set, not a benchmark. See [EVAL_V2.md](EVAL_V2.md) for the per-case table and its provenance limits (only one raw model output is stored as a fixture).
+Currently 16/16 pass (stdlib, offline). Eval summary: Nov 8 run — raw 2/5, guarded 1/5, false-"supported" 3 -> 0; fresh Nov 28 run (5 stored fixtures in `freshcheck_v2/fixtures/*_fresh_model.json`) — raw 2/5, guarded 1/5, false-"supported" 2 -> 0 (1 parseable). This is a tiny hand-curated smoke set, not a benchmark. See [EVAL_V2.md](EVAL_V2.md) for the per-case tables and provenance (Nov 8 gap remains: only its Pluto output was ever stored; the Nov 28 fresh outputs are stored verbatim).
 
 ## Limits
 
