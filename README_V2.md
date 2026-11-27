@@ -48,7 +48,25 @@ the assessment format, citations, and exact quotes before anyone sees it.
 ## Demo (no network, no keys)
 
 ```sh
-git checkout v2-guard
+python3 -m freshcheck_v2.demo
+```
+
+Expected output, two cases:
+
+- **A: `pluto-present-tense`** (recorded 1.5B output): model said
+  `supported_as_of_retrieval` (score 100) with no quote while saying
+  Pluto was reclassified. Demo shows `status: insufficient`,
+  `validation: failed`, score hidden, `human_review_required`.
+- **B: `pluto-historical` with exact quote** (illustrative assessment):
+  historical past-tense claim whose quote appears verbatim in the
+  excerpt. Demo shows `status: supported_as_of_retrieval`,
+  `validation: format_and_citation_checks_passed`, score kept —
+  still `manual_review_required` and unverified. Passing format
+  checks does not show the claim follows from the evidence.
+
+Single-case checker, same blocked result for case A:
+
+```sh
 python3 -m freshcheck_v2.checker --canned pluto-present-tense
 ```
 
