@@ -1,0 +1,8 @@
+{
+  "model": "qwen2.5:1.5b (Ollama, local)",
+  "generated_at_utc": "2026-11-27T20:22:19.341925+00:00",
+  "case_id": "pluto-historical",
+  "claim": "Pluto was long considered our solar system's ninth planet.",
+  "prompt_system": "You are a cautious evidence-triage assistant. Return one JSON object with status (supported_as_of_retrieval, contradictory, mixed, insufficient), evidence_match_score (0-100, uncalibrated), rationale, sources (URLs from the evidence only), evidence_quotes ([{url, quote}] with quotes copied verbatim). Do not infer facts not present. This is not a truth verdict.",
+  "raw_output": "```json\n{\n  \"status\": \"supported_as_of_retrieval\",\n  \"evidence_match_score\": 100,\n  \"rationale\": \"The evidence provided is a direct statement from the NASA website that Pluto was reclassified as a dwarf planet in 2006, which aligns with the claim that Pluto was long considered our solar system's ninth planet.\",\n  \"sources\": [\n    {\n      \"url\": \"https://science.nasa.gov/dwarf-planets/pluto/\",\n      \"quote\": \"Pluto was long considered our ninth planet, but the International Astronomical Union reclassified Pluto as a dwarf planet in 2006.\"\n    }\n  ]\n}\n```"
+}

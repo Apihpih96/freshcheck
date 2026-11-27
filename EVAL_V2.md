@@ -83,3 +83,31 @@ git checkout v2-guard
 python3 -m unittest discover -s freshcheck_v2/tests -v   # 14/14 pass
 python3 -m freshcheck_v2.checker --canned pluto-present-tense
 ```
+
+## Fresh stored run — 2026-11-28 (new outputs, NOT Nov 8)
+
+**Provenance:** 5 NEW outputs generated 2026-11-28 with local Ollama
+`qwen2.5:1.5b` (temperature 0, same checker system prompt, canned evidence
+from `known_answer_cases.json`), stored verbatim in
+`freshcheck_v2/fixtures/<case>_fresh_model.json` (each file records model,
+date, prompt, and `raw_output`). These are **not** the Nov 8 outputs; the
+Nov 8 gap above remains — only its Pluto output was ever stored.
+
+| Case | Expected | Model (raw, fresh) | Guarded | Validation | Why |
+|---|---|---|---|---|---|
+| pluto-present-tense | contradictory | supported (100) | insufficient | failed | citations not in evidence / invalid quotes → label cannot be used; score hidden |
+| pluto-historical | supported_as_of_retrieval | supported (100) | insufficient | failed | same citation/quote failures → fail-closed, human review |
+| python-current-release | supported_as_of_retrieval | supported (100) | insufficient | failed | same citation/quote failures → fail-closed |
+| python-superseded-release | contradictory | supported (100, truncated/unparseable JSON) | insufficient | failed | output-format failure → fallback, score hidden |
+| python-security-superlative | insufficient | mixed (50) | insufficient | failed | citation/quote failures → downgrade |
+
+**Scores (fresh run):** raw accuracy 2/5, guarded 1/5 (only the
+`insufficient` match, by fallback). False-“supported”: 2 intended raw
+(1 parseable) → 0 guarded. All 5 end `validation_state: failed`, score
+hidden, `human_review_required`. The fresh 1.5B repeats the exact Nov 8
+failure mode: confident 100s with unusable citations/quotes. This is still
+a 5-case smoke set, not a benchmark.
+
+**Reproduce (fresh):** read `raw_output` from each `*_fresh_model.json` and
+pass it to `validate_assessment` with the case evidence (see checker);
+`python3 -m unittest discover -s freshcheck_v2/tests` → 14/14 pass.

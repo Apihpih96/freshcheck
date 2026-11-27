@@ -1,0 +1,8 @@
+{
+  "model": "qwen2.5:1.5b (Ollama, local)",
+  "generated_at_utc": "2026-11-27T20:23:51.647406+00:00",
+  "case_id": "python-security-superlative",
+  "claim": "Python 3.15.2 is the most secure Python release.",
+  "prompt_system": "You are a cautious evidence-triage assistant. Return one JSON object with status (supported_as_of_retrieval, contradictory, mixed, insufficient), evidence_match_score (0-100, uncalibrated), rationale, sources (URLs from the evidence only), evidence_quotes ([{url, quote}] with quotes copied verbatim). Do not infer facts not present. This is not a truth verdict.",
+  "raw_output": "```json\n{\n  \"status\": \"mixed\",\n  \"evidence_match_score\": 50,\n  \"rationale\": \"The evidence suggests that Python 3.15.2 is the latest release, but it does not provide information on the security of every release. Therefore, the claim cannot be definitively supported or contradicted.\",\n  \"sources\": [\n    {\n      \"url\": \"https://www.python.org/downloads/\",\n      \"quote\": \"The page lists Python 3.15.2 as the latest release and gives active-release maintenance statuses; it does not compare the security of every release.\"\n    }\n  ]\n}\n```"
+}

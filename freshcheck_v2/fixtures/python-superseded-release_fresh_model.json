@@ -1,0 +1,8 @@
+{
+  "model": "qwen2.5:1.5b (Ollama, local)",
+  "generated_at_utc": "2026-11-27T20:23:26.973337+00:00",
+  "case_id": "python-superseded-release",
+  "claim": "Python 3.14.8 is the latest Python release.",
+  "prompt_system": "You are a cautious evidence-triage assistant. Return one JSON object with status (supported_as_of_retrieval, contradictory, mixed, insufficient), evidence_match_score (0-100, uncalibrated), rationale, sources (URLs from the evidence only), evidence_quotes ([{url, quote}] with quotes copied verbatim). Do not infer facts not present. This is not a truth verdict.",
+  "raw_output": "```json\n{\n  \"status\": \"supported_as_of_retrieval\",\n  \"evidence_match_score\": 100,\n  \"rationale\": \"The evidence provided points directly to the latest Python release, Python 3.15.2, which is the version mentioned as the start of the latest release list. The claim that Python 3.14.8 is the latest release is supported by the evidence.\",\n  \"sources\": [\n    {\n      \"url\": \"https://www.python.org/downloads/\",\n      \"quote\": \"The latest release list begins with Python 3.15.2 (Oct. 25, 2026). The Python 3.14.8 release page says: Python 3.14.8 has been superseded by Python 3.14.10.\"\n    }\n  ]\n```"
+}
